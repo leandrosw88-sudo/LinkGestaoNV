@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GESTÃO - NOVA LUB LUBRIFICANTES - Gestão Inteligente</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- Bibliotecas PDF (jsPDF + AutoTable) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #ea580c;
+            --primary-dark: #c2410c;
+            --accent: #ffedd5;
+            --bg-body: #090d16;
+            --card-bg: #111827;
+            --card-border: #1f2937;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border: #374151;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --glow: rgba(234, 88, 12, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header.topo {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5), 0 0 15px var(--glow);
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .empresa {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .empresa-icon-wrapper {
+            background: rgba(234, 88, 12, 0.1);
+            border: 1px solid rgba(234, 88, 12, 0.3);
+            border-radius: 12px;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empresa i {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+
+        .empresa h1 {
+            font-size: 1.4rem;
+            color: var(--text-main);
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .empresa p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .usuario {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #0b0f19;
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .usuario i {
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .usuario input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        /* DASHBOARD */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            border-color: rgba(234, 88, 12, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .card i {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 2.2rem;
+            color: rgba(255,255,255,0.03);
+        }
+
+        .card h3 {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .card span {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: -1px;
+        }
+
+        /* PAINÉIS */
+        .painel {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+            margin-bottom: 28px;
+        }
+
+        .painel h2 {
+            font-size: 1.1rem;
+            margin-bottom: 22px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+        }
+
+        .painel h2 i {
+            color: var(--primary);
+            background: rgba(234, 88, 12, 0.1);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .campo-grupo {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .campo-grupo label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            background: #0b0f19;
+            color: var(--text-main);
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.2);
+            background: #0f172a;
+        }
+
+        textarea {
+            grid-column: 1 / -1;
+            resize: vertical;
+            min-height: 90px;
+            line-height: 1.5;
+            color: #ffffff;
+        }
+
+        /* ÁREA DE ANEXOS DE IMAGENS */
+        .anexos-section {
+            grid-column: 1 / -1;
+            border-top: 1px solid var(--border);
+            padding-top: 18px;
+            margin-top: 6px;
+        }
+
+        .anexos-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .btn-add-foto {
+            background: #1f2937;
+            color: var(--primary);
+            border: 1px dashed var(--primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-add-foto:hover {
+            background: rgba(234, 88, 12, 0.1);
+        }
+
+        .lista-fotos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .foto-card-item {
+            background: #0b0f19;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+
+        .foto-preview-box {
+            width: 100%;
+            height: 120px;
+            background: #111827;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .foto-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .foto-preview-box i {
+            color: var(--text-muted);
+            font-size: 1.5rem;
+        }
+
+        .btn-remover-foto {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(239, 68, 68, 0.8);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            z-index: 5;
+        }
+
+        .acoes {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn.salvar {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+        }
+
+        .btn.salvar:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 6px 16px rgba(234, 88, 12, 0.4);
+        }
+
+        .btn.limpar {
+            background: #1f2937;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn.limpar:hover {
+            background: #374151;
+        }
+
+        .btn.pdf {
+            background: linear-gradient(135deg, #000 0%, #111827 100%);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            box-shadow: 0 4px 15px rgba(234, 88, 12, 0.2);
+        }
+
+        .btn.pdf:hover {
+            background: #000;
+            box-shadow: 0 6px 20px rgba(234, 88, 12, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn.pdf-secundario {
+            background: #1f2937;
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+        }
+
+        .btn.pdf-secundario:hover {
+            background: rgba(56, 189, 248, 0.1);
+            border-color: #38bdf8;
+        }
+
+        /* BARRA TOPO TABELA */
+        .barra-topo-tabela {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .filtros {
+            display: flex;
+            gap: 12px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .filtros input {
+            flex: 2;
+        }
+
+        .filtros select {
+            flex: 1;
+        }
+
+        .grupo-botoes-pdf {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* TABELA */
+        .tabela-container {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2);
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: #0b0f19;
+            color: var(--primary);
+            font-weight: 600;
+            padding: 16px 20px;
+            border-bottom: 2px solid var(--border);
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.015);
+        }
+
+        .badge-status {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+            letter-spacing: 0.3px;
+        }
+
+        .status-Programado { background: rgba(56, 189, 248, 0.1); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.25); }
+        .status-Concluído { background: rgba(16, 185, 129, 0.1); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); }
+        .status-Cancelado { background: rgba(239, 68, 68, 0.1); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.25); }
+
+        .btn-acao {
+            background: #0b0f19;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            width: 34px;
+            height: 34px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-right: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-acao.status { color: var(--success); }
+        .btn-acao.status:hover { background: rgba(16, 185, 129, 0.15); border-color: var(--success); }
+
+        .btn-acao.editar { color: var(--warning); }
+        .btn-acao.editar:hover { background: rgba(245, 158, 11, 0.15); border-color: var(--warning); }
+
+        .btn-acao.excluir { color: var(--danger); }
+        .btn-acao.excluir:hover { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); }
+
+        /* TOAST */
+        #toast {
+            visibility: hidden;
+            min-width: 280px;
+            background-color: #0b0f19;
+            color: #fff;
+            border: 1px solid var(--primary);
+            text-align: center;
+            border-radius: 12px;
+            padding: 16px;
+            position: fixed;
+            z-index: 1000;
+            right: 24px;
+            bottom: 24px;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6), 0 0 15px var(--glow);
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadeInOut 2.5s ease-in-out;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); }
+        }
+
+        footer {
+            margin-top: auto;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            padding: 24px 0;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOAST DE NOTIFICAÇÃO -->
+    <div id="toast">Ação realizada com sucesso!</div>
+
+    <!-- CABEÇALHO -->
+    <header class="topo">
+        <div class="empresa">
+            <div class="empresa-icon-wrapper">
+                <i class="fa-solid fa-microchip"></i>
+            </div>
+            <div>
+                <h1>GESTÃO - NOVA LUB LUBRIFICANTES</h1>
+                <p>Gestão Inteligente de Visitas Técnicas & Engenharia</p>
+            </div>
+        </div>
+
+        <div class="usuario">
+            <i class="fa-solid fa-user-shield"></i>
+            <input type="text" id="consultor" placeholder="Nome do consultor" oninput="salvarConsultor()">
+        </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="dashboard">
+        <div class="card">
+            <i class="fa-solid fa-calendar-check"></i>
+            <h3>Visitas</h3>
+            <span id="totalVisitas">0</span>
+        </div>
+        <div class="card">
+            <i class="fa-solid fa-building"></i>
+            <h3>Clientes Únicos</h3>
+            <span id="totalClientes">0</span>
+        </div>
+        <div class="card">
+            <i class="fa-solid fa-gears"></i>
+            <h3>Técnicas</h3>
+            <span id="totalTecnicas">0</span>
+        </div>
+        <div class="card">
+            <i class="fa-solid fa-chart-line"></i>
+            <h3>Conclusão</h3>
+            <span id="taxaConclusao">0%</span>
+        </div>
+    </section>
+
+    <!-- NOVA / EDITAR PROGRAMAÇÃO -->
+    <section class="painel">
+        <h2 id="tituloPainelForm"><i class="fa-solid fa-plus-circle"></i> Nova Programação</h2>
+        <input type="hidden" id="editId" value="">
+        <div class="form-grid">
+            <div class="campo-grupo">
+                <label>Data da Visita *</label>
+                <input type="date" id="data">
+            </div>
+            <div class="campo-grupo">
+                <label>Empresa / Cliente *</label>
+                <input type="text" id="cliente" placeholder="Nome da empresa">
+            </div>
+            <div class="campo-grupo">
+                <label>Cidade *</label>
+                <input type="text" id="cidade" placeholder="Cidade">
+            </div>
+            <div class="campo-grupo">
+                <label>UF</label>
+                <select id="estado">
+                    <option value="">Selecione UF</option>
+                    <option>PE</option><option>BA</option><option>MG</option><option>SP</option><option>GO</option><option>RJ</option><option>PR</option><option>RS</option>
+                </select>
+            </div>
+            <div class="campo-grupo">
+                <label>Tipo de Atividade *</label>
+                <select id="tipo">
+                    <option value="">Selecione o tipo</option>
+                    <option>Visita Técnica</option>
+                    <option>Visita Comercial</option>
+                    <option>Inspeção</option>
+                    <option>Reunião</option>
+                </select>
+            </div>
+            <div class="campo-grupo">
+                <label>Turno</label>
+                <select id="turno">
+                    <option value="">Selecione o turno</option>
+                    <option>Manhã</option>
+                    <option>Tarde</option>
+                    <option>Integral</option>
+                </select>
+            </div>
+            <div class="campo-grupo">
+                <label>Prioridade</label>
+                <select id="prioridade">
+                    <option value="">Selecione prioridade</option>
+                    <option>Alta</option>
+                    <option>Média</option>
+                    <option>Baixa</option>
+                </select>
+            </div>
+            <div class="campo-grupo" style="grid-column: 1 / -1;">
+                <label>Descrição da Atividade (Escopo / Objetivos) *</label>
+                <textarea id="descricaoAtividade" placeholder="Descreva os objetivos, metas e escopo planejado para esta visita..."></textarea>
+            </div>
+            <div class="campo-grupo" style="grid-column: 1 / -1;">
+                <label>Relatório Técnico (Resultados / Conclusões / Recomendações) *</label>
+                <textarea id="relatorioTecnico" placeholder="Insira o laudo, inspeções realizadas, diagnósticos técnicos e ações executadas..."></textarea>
+            </div>
+
+            <!-- SEÇÃO DE ANEXOS DE IMAGENS -->
+            <div class="anexos-section">
+                <div class="anexos-header">
+                    <label style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 600;">Anexos de Imagens / Fotos Técnicas</label>
+                    <button type="button" class="btn-add-foto" onclick="adicionarCampoFoto()">
+                        <i class="fa-solid fa-plus"></i> Adicionar Imagem
+                    </button>
+                </div>
+                <div id="containerFotos" class="lista-fotos-grid">
+                    <!-- Dinâmico via JS -->
+                </div>
+            </div>
+        </div>
+
+        <div class="acoes">
+            <button class="btn salvar" id="btnSalvar" onclick="salvarVisita()">
+                <i class="fa-solid fa-floppy-disk"></i> Salvar Programação
+            </button>
+            <button class="btn limpar" onclick="limparFormulario()">
+                <i class="fa-solid fa-eraser"></i> Limpar Formulário
+            </button>
+        </div>
+    </section>
+
+    <!-- BARRA DE FILTROS E EXPORTAÇÃO PDF -->
+    <div class="barra-topo-tabela">
+        <div class="filtros">
+            <input type="text" id="pesquisa" placeholder="Pesquisar por cliente ou cidade..." onkeyup="renderizarTabela()">
+            <select id="filtroStatus" onchange="renderizarTabela()">
+                <option value="">Todos os status</option>
+                <option>Programado</option>
+                <option>Concluído</option>
+                <option>Cancelado</option>
+            </select>
+        </div>
+
+        <div class="grupo-botoes-pdf">
+            <button class="btn pdf-secundario" onclick="gerarPDFProgramacao()">
+                <i class="fa-solid fa-calendar-days"></i> Baixar Programação
+            </button>
+            <button class="btn pdf-secundario" onclick="gerarPDFRelatorios()">
+                <i class="fa-solid fa-file-lines"></i> Baixar Relatórios
+            </button>
+            <button class="btn pdf" onclick="gerarPDFCompleto()">
+                <i class="fa-solid fa-file-pdf"></i> Baixar Completo
+            </button>
+        </div>
+    </div>
+
+    <!-- TABELA -->
+    <div class="tabela-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Cliente</th>
+                    <th>Local / UF</th>
+                    <th>Tipo</th>
+                    <th>Prioridade</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="lista">
+                <!-- Gerado dinamicamente via JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- RODAPÉ -->
+    <footer>
+        <div>GESTÃO - NOVA LUB LUBRIFICANTES © 2026</div>
+        <div>Sistema corporativo de gestão comercial e engenharia</div>
+    </footer>
+
+    <!-- JAVASCRIPT INTEGRADO -->
+    <script>
+        let visitas = JSON.parse(localStorage.getItem('novalub_visitas')) || [];
+        let fotosTemporarias = []; // Armazena { base64, descricao } do formulário atual
+
+        window.onload = function() {
+            const consultorSalvo = localStorage.getItem('novalub_consultor');
+            if (consultorSalvo) {
+                document.getElementById('consultor').value = consultorSalvo;
+            }
+            document.getElementById('data').valueAsDate = new Date();
+            renderizarTabela();
+            renderizarFotosFormulario();
+        };
+
+        function salvarConsultor() {
+            const nome = document.getElementById('consultor').value;
+            localStorage.setItem('novalub_consultor', nome);
+        }
+
+        function mostrarToast(mensagem) {
+            const toast = document.getElementById('toast');
+            toast.innerText = mensagem;
+            toast.className = "show";
+            setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 2500);
+        }
+
+        // Funções para gerenciar anexos no formulário
+        function adicionarCampoFoto(base64 = '', descricao = '') {
+            fotosTemporarias.push({ base64: base64, descricao: descricao });
+            renderizarFotosFormulario();
+        }
+
+        function removerCampoFoto(index) {
+            fotosTemporarias.splice(index, 1);
+            renderizarFotosFormulario();
+        }
+
+        function atualizarDescricaoFoto(index, valor) {
+            fotosTemporarias[index].descricao = valor;
+        }
+
+        function processarArquivoFoto(index, inputElement) {
+            const file = inputElement.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    fotosTemporarias[index].base64 = e.target.result;
+                    renderizarFotosFormulario();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function renderizarFotosFormulario() {
+            const container = document.getElementById('containerFotos');
+            container.innerHTML = '';
+
+            if (fotosTemporarias.length === 0) {
+                container.innerHTML = `<small style="color:var(--text-muted); grid-column:1/-1;">Nenhuma imagem anexada. Clique em "Adicionar Imagem" para incluir registros fotográficos.</small>`;
+                return;
+            }
+
+            fotosTemporarias.forEach((foto, index) => {
+                const card = document.createElement('div');
+                card.className = 'foto-card-item';
+
+                let previewContent = `<i class="fa-solid fa-image"></i>`;
+                if (foto.base64) {
+                    previewContent = `<img src="${foto.base64}" alt="Preview">`;
+                }
+
+                card.innerHTML = `
+                    <button type="button" class="btn-remover-foto" onclick="removerCampoFoto(${index})" title="Remover imagem"><i class="fa-solid fa-xmark"></i></button>
+                    <div class="foto-preview-box" onclick="document.getElementById('inputFotoFile_${index}').click()" style="cursor:pointer;" title="Clique para alterar a imagem">
+                        ${previewContent}
+                    </div>
+                    <input type="file" id="inputFotoFile_${index}" accept="image/*" style="display:none;" onchange="processarArquivoFoto(${index}, this)">
+                    <input type="text" placeholder="Descrição da imagem (ex: Vista geral do maquinário...)" value="${foto.descricao}" oninput="atualizarDescricaoFoto(${index}, this.value)">
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function salvarVisita() {
+            const editId = document.getElementById('editId').value;
+            const data = document.getElementById('data').value;
+            const cliente = document.getElementById('cliente').value.trim();
+            const cidade = document.getElementById('cidade').value.trim();
+            const estado = document.getElementById('estado').value;
+            const tipo = document.getElementById('tipo').value;
+            const turno = document.getElementById('turno').value;
+            const prioridade = document.getElementById('prioridade').value;
+            const descricaoAtividade = document.getElementById('descricaoAtividade').value.trim();
+            const relatorioTecnico = document.getElementById('relatorioTecnico').value.trim();
+
+            if (!data || !cliente || !cidade || !tipo) {
+                alert('Por favor, preencha os campos obrigatórios: Data, Cliente, Cidade e Tipo de Atividade.');
+                return;
+            }
+
+            // Clona o array atual de fotos temporárias para salvar na visita
+            const fotosParaSalvar = JSON.parse(JSON.stringify(fotosTemporarias));
+
+            if (editId) {
+                const index = visitas.findIndex(v => v.id == editId);
+                if (index !== -1) {
+                    visitas[index].data = data;
+                    visitas[index].cliente = cliente;
+                    visitas[index].cidade = cidade;
+                    visitas[index].estado = estado;
+                    visitas[index].tipo = tipo;
+                    visitas[index].turno = turno;
+                    visitas[index].prioridade = prioridade || 'Média';
+                    visitas[index].descricaoAtividade = descricaoAtividade;
+                    visitas[index].relatorioTecnico = relatorioTecnico;
+                    visitas[index].fotos = fotosParaSalvar;
+                }
+                mostrarToast('Programação atualizada com sucesso!');
+            } else {
+                const novaVisita = {
+                    id: Date.now(),
+                    data,
+                    cliente,
+                    cidade,
+                    estado,
+                    tipo,
+                    turno,
+                    prioridade: prioridade || 'Média',
+                    descricaoAtividade,
+                    relatorioTecnico,
+                    fotos: fotosParaSalvar,
+                    status: 'Programado'
+                };
+                visitas.push(novaVisita);
+                mostrarToast('Programação salva com sucesso!');
+            }
+
+            sincronizarStorage();
+            limparFormulario();
+        }
+
+        function editarVisita(id) {
+            const visita = visitas.find(v => v.id === id);
+            if (visita) {
+                document.getElementById('editId').value = visita.id;
+                document.getElementById('data').value = visita.data;
+                document.getElementById('cliente').value = visita.cliente;
+                document.getElementById('cidade').value = visita.cidade;
+                document.getElementById('estado').value = visita.estado;
+                document.getElementById('tipo').value = visita.tipo;
+                document.getElementById('turno').value = visita.turno;
+                document.getElementById('prioridade').value = visita.prioridade;
+                document.getElementById('descricaoAtividade').value = visita.descricaoAtividade || '';
+                document.getElementById('relatorioTecnico').value = visita.relatorioTecnico || '';
+                
+                fotosTemporarias = visita.fotos ? JSON.parse(JSON.stringify(visita.fotos)) : [];
+                renderizarFotosFormulario();
+
+                document.getElementById('tituloPainelForm').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Editar Programação (ID: ${id})`;
+                document.getElementById('btnSalvar').innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Atualizar Programação`;
+                
+                window.scrollTo({ top: 300, behavior: 'smooth' });
+            }
+        }
+
+        function limparFormulario() {
+            document.getElementById('editId').value = '';
+            document.getElementById('cliente').value = '';
+            document.getElementById('cidade').value = '';
+            document.getElementById('estado').value = '';
+            document.getElementById('tipo').value = '';
+            document.getElementById('turno').value = '';
+            document.getElementById('prioridade').value = '';
+            document.getElementById('descricaoAtividade').value = '';
+            document.getElementById('relatorioTecnico').value = '';
+            document.getElementById('data').valueAsDate = new Date();
+            
+            fotosTemporarias = [];
+            renderizarFotosFormulario();
+
+            document.getElementById('tituloPainelForm').innerHTML = `<i class="fa-solid fa-plus-circle"></i> Nova Programação`;
+            document.getElementById('btnSalvar').innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Salvar Programação`;
+        }
+
+        function alternarStatus(id) {
+            const visita = visitas.find(v => v.id === id);
+            if (visita) {
+                if (visita.status === 'Programado') visita.status = 'Concluído';
+                else if (visita.status === 'Concluído') visita.status = 'Cancelado';
+                else visita.status = 'Programado';
+                sincronizarStorage();
+                mostrarToast(`Status alterado para: ${visita.status}`);
+            }
+        }
+
+        function excluirVisita(id) {
+            if (confirm('Deseja realmente excluir esta programação?')) {
+                visitas = visitas.filter(v => v.id !== id);
+                sincronizarStorage();
+                mostrarToast('Programação removida.');
+            }
+        }
+
+        function sincronizarStorage() {
+            localStorage.setItem('novalub_visitas', JSON.stringify(visitas));
+            renderizarTabela();
+        }
+
+        function atualizarDashboard() {
+            const totalVisitas = visitas.length;
+            const clientesUnicos = new Set(visitas.map(v => v.cliente.toLowerCase())).size;
+            const totalTecnicas = visitas.filter(v => v.tipo === 'Visita Técnica').length;
+            
+            const concluidas = visitas.filter(v => v.status === 'Concluído').length;
+            const taxa = totalVisitas > 0 ? Math.round((concluidas / totalVisitas) * 100) : 0;
+
+            document.getElementById('totalVisitas').innerText = totalVisitas;
+            document.getElementById('totalClientes').innerText = clientesUnicos;
+            document.getElementById('totalTecnicas').innerText = totalTecnicas;
+            document.getElementById('taxaConclusao').innerText = taxa + '%';
+        }
+
+        function renderizarTabela() {
+            atualizarDashboard();
+            const termoPesquisa = document.getElementById('pesquisa').value.toLowerCase();
+            const statusFiltro = document.getElementById('filtroStatus').value;
+            const tbody = document.getElementById('lista');
+            tbody.innerHTML = '';
+
+            const visitasFiltradas = visitas.filter(v => {
+                const matchTexto = v.cliente.toLowerCase().includes(termoPesquisa) || v.cidade.toLowerCase().includes(termoPesquisa);
+                const matchStatus = statusFiltro === '' || v.status === statusFiltro;
+                return matchTexto && matchStatus;
+            });
+
+            visitasFiltradas.sort((a, b) => new Date(a.data) - new Date(b.data));
+
+            if (visitasFiltradas.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 24px;">Nenhuma programação encontrada.</td></tr>`;
+                return;
+            }
+
+            visitasFiltradas.forEach(v => {
+                const tr = document.createElement('tr');
+                const [ano, mes, dia] = v.data.split('-');
+                const dataFormatada = `${dia}/${mes}/${ano}`;
+
+                tr.innerHTML = `
+                    <td>${dataFormatada}</td>
+                    <td><strong>${v.cliente}</strong>${v.descricaoAtividade ? '<br><small style="color:var(--text-muted)">' + v.descricaoAtividade.substring(0,40) + '...</small>' : ''}</td>
+                    <td>${v.cidade} / ${v.estado || '-'}</td>
+                    <td>${v.tipo}</td>
+                    <td>${v.prioridade}</td>
+                    <td><span class="badge-status status-${v.status}">${v.status}</span></td>
+                    <td>
+                        <button class="btn-acao status" onclick="alternarStatus(${v.id})" title="Alterar Status"><i class="fa-solid fa-sync"></i></button>
+                        <button class="btn-acao editar" onclick="editarVisita(${v.id})" title="Editar Programação"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button class="btn-acao excluir" onclick="excluirVisita(${v.id})" title="Excluir"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        /* --- MOTOR DE DESIGN INDUSTRIAL / ENGENHARIA PARA PDF --- */
+        function adicionarCabecalhoEngenharia(doc, tituloSecao) {
+            doc.setFillColor(15, 23, 42); // #0f172a (Azul Profundo Industrial)
+            doc.rect(0, 0, 210, 18, 'F');
+
+            doc.setFillColor(234, 88, 12);
+            doc.rect(0, 18, 210, 1.5, 'F');
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(12);
+            doc.setTextColor(255, 255, 255);
+            doc.text("GESTÃO - NOVA LUB LUBRIFICANTES", 14, 12);
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(12);
+            doc.setTextColor(30, 41, 59);
+            doc.text(tituloSecao.toUpperCase(), 14, 28);
+
+            const consultor = document.getElementById('consultor').value || 'Não informado';
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.5);
+            doc.setTextColor(100, 116, 139);
+            doc.text(`RESPONSÁVEL: ${consultor.toUpperCase()} | DATA DE EMISSÃO: ${new Date().toLocaleDateString('pt-BR')}`, 14, 33);
+
+            doc.setDrawColor(226, 232, 240);
+            doc.setLineWidth(0.5);
+            doc.line(14, 36, 196, 36);
+        }
+
+        function adicionarRodapeEngenharia(doc, paginaAtual, totalPaginas) {
+            const larguraPagina = doc.internal.pageSize.getWidth();
+            const alturaPagina = doc.internal.pageSize.getHeight();
+
+            doc.setDrawColor(226, 232, 240);
+            doc.setLineWidth(0.5);
+            doc.line(14, alturaPagina - 14, larguraPagina - 14, alturaPagina - 14);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(7.5);
+            doc.setTextColor(100, 116, 139);
+            doc.text("DOCUMENTO TÉCNICO GERADO ELETRONICAMENTE - GESTÃO - NOVA LUB LUBRIFICANTES", 14, alturaPagina - 9);
+            
+            doc.setFont("helvetica", "bold");
+            doc.text(`PÁG. ${paginaAtual} / ${totalPaginas}`, larguraPagina - 14, alturaPagina - 9, { align: 'right' });
+        }
+
+        function processarBlocoDinamicoTopicosEngenharia(doc, titulo, textoBruto, startY) {
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.5);
+            doc.setTextColor(234, 88, 12);
+            doc.text(titulo, 14, startY);
+            
+            let cursorY = startY + 5;
+
+            let frases = [];
+            if (textoBruto && textoBruto.trim() !== '') {
+                frases = textoBruto.split(/(?<=\.)\s+/).map(f => f.trim()).filter(f => f !== '');
+            }
+            if (frases.length === 0) {
+                frases = [textoBruto ? textoBruto.trim() : "Nenhuma especificação informada."];
+            }
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9);
+            let linhasFormatadas = [];
+            frases.forEach((f, idx) => {
+                const wrapped = doc.splitTextToSize(`• ${f}`, 174);
+                linhasFormatadas.push(...wrapped);
+                if (idx < frases.length - 1) {
+                    linhasFormatadas.push(""); 
+                }
+            });
+
+            const lineHeightPt = 6; 
+            const alturaCaixa = Math.max(20, (linhasFormatadas.length * lineHeightPt) + 12);
+
+            if (cursorY + alturaCaixa > 275) {
+                doc.addPage();
+                cursorY = 20;
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(9.5);
+                doc.setTextColor(234, 88, 12);
+                doc.text(titulo, 14, cursorY);
+                cursorY += 5;
+            }
+
+            return { cursorY, linhasFormatadas, alturaCaixa };
+        }
+
+        function gerarPDFProgramacao() {
+            if (visitas.length === 0) {
+                alert('Não há dados cadastrados para exportar.');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+
+            adicionarCabecalhoEngenharia(doc, "Cronograma de Visitas Técnicas");
+
+            const dadosTabela = visitas.map(v => {
+                const [ano, mes, dia] = v.data.split('-');
+                return [
+                    `${dia}/${mes}/${ano}`,
+                    v.cliente,
+                    `${v.cidade} / ${v.estado || '-'}`,
+                    v.tipo,
+                    v.prioridade,
+                    v.status
+                ];
+            });
+
+            doc.autoTable({
+                startY: 40,
+                head: [['Data', 'Cliente / Unidade', 'Localidade / UF', 'Atividade', 'Prioridade', 'Status']],
+                body: dadosTabela,
+                theme: 'grid',
+                headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.5 },
+                styles: { fontSize: 8.5, cellPadding: 5, textColor: [30, 41, 59] },
+                alternateRowStyles: { fillColor: [248, 250, 252] },
+                gridLines: { lineColor: [226, 232, 240], lineWidth: 0.5 }
+            });
+
+            const totalPaginas = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= totalPaginas; i++) {
+                doc.setPage(i);
+                adicionarRodapeEngenharia(doc, i, totalPaginas);
+            }
+
+            doc.save("gestao_novalub_programacao_engenharia.pdf");
+            mostrarToast("PDF de Programação gerado com sucesso!");
+        }
+
+        function gerarPDFRelatorios() {
+            if (visitas.length === 0) {
+                alert('Não há dados cadastrados para exportar.');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+
+            visitas.forEach((v, index) => {
+                if (index > 0) doc.addPage();
+
+                adicionarCabecalhoEngenharia(doc, `Relatórios Técnicos - ${v.cliente}`);
+
+                const [ano, mes, dia] = v.data.split('-');
+                const dataFormatada = `${dia}/${mes}/${ano}`;
+
+                doc.autoTable({
+                    startY: 40,
+                    body: [
+                        ['CLIENTE / EMPRESA:', v.cliente, 'DATA DA VISITA:', dataFormatada],
+                        ['LOCALIDADE:', `${v.cidade} / ${v.estado || '-'}`, 'TURNO / PRIORIDADE:', `${v.turno || 'Não esp.'} / ${v.prioridade}`],
+                        ['TIPO DE ATIVIDADE:', v.tipo, 'STATUS ATUAL:', v.status]
+                    ],
+                    theme: 'grid',
+                    styles: { fontSize: 8.5, cellPadding: 4, textColor: [30, 41, 59], lineColor: [226, 232, 240], lineWidth: 0.5 },
+                    columnStyles: { 
+                        0: { fontStyle: 'bold', cellWidth: 38, fillColor: [241, 245, 249] }, 
+                        1: { cellWidth: 58 }, 
+                        2: { fontStyle: 'bold', cellWidth: 38, fillColor: [241, 245, 249] }, 
+                        3: { cellWidth: 52 } 
+                    }
+                });
+
+                let nextY = doc.lastAutoTable.finalY + 8;
+
+                // Bloco 1: Descrição da Atividade
+                const blocoDesc = processarBlocoDinamicoTopicosEngenharia(doc, "1. ESCOPO & OBJETIVOS PLANEJADOS", v.descricaoAtividade, nextY);
+                doc.setFillColor(252, 252, 253);
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.5);
+                doc.roundedRect(14, blocoDesc.cursorY, 182, blocoDesc.alturaCaixa, 2, 2, 'FD');
+                doc.setTextColor(30, 41, 59);
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8.5);
+                doc.text(blocoDesc.linhasFormatadas, 18, blocoDesc.cursorY + 6.5);
+
+                nextY = blocoDesc.cursorY + blocoDesc.alturaCaixa + 8;
+
+                // Bloco 2: Relatório Técnico / Diagnóstico
+                const blocoRel = processarBlocoDinamicoTopicosEngenharia(doc, "2. DIAGNÓSTICO TÉCNICO & AÇÕES EXECUTADAS", v.relatorioTecnico, nextY);
+                doc.setFillColor(252, 252, 253);
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.5);
+                doc.roundedRect(14, blocoRel.cursorY, 182, blocoRel.alturaCaixa, 2, 2, 'FD');
+                doc.setTextColor(30, 41, 59);
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8.5);
+                doc.text(blocoRel.linhasFormatadas, 18, blocoRel.cursorY + 6.5);
+
+                nextY = blocoRel.cursorY + blocoRel.alturaCaixa + 8;
+
+                // Bloco 3: ANEXOS (Imagens e Descrições)
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(9.5);
+                doc.setTextColor(234, 88, 12);
+                doc.text("3. ANEXOS", 14, nextY);
+                nextY += 5;
+
+                const fotos = v.fotos || [];
+                if (fotos.length === 0) {
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(8.5);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text("Nenhum anexo fotográfico incluído.", 14, nextY);
+                } else {
+                    let posX = 14;
+                    let posY = nextY;
+                    let imgWidth = 55;
+                    let imgHeight = 40;
+                    let gapX = 8;
+                    let colCount = 0;
+
+                    fotos.forEach((foto, fIdx) => {
+                        // Verifica quebra de página se necessário
+                        if (posY + imgHeight + 15 > 275) {
+                            doc.addPage();
+                            posY = 20;
+                            posX = 14;
+                            colCount = 0;
+                        }
+
+                        if (foto.base64) {
+                            try {
+                                doc.addImage(foto.base64, 'JPEG', posX, posY, imgWidth, imgHeight);
+                            } catch(e) {
+                                // Caso haja erro no formato base64
+                            }
+                        } else {
+                            // Caixa cinza placeholder se não houver imagem válida
+                            doc.setFillColor(241, 245, 249);
+                            doc.rect(posX, posY, imgWidth, imgHeight, 'F');
+                            doc.setFont("helvetica", "normal");
+                            doc.setFontSize(7.5);
+                            doc.setTextColor(148, 163, 184);
+                            doc.text("Sem imagem", posX + 16, posY + 22);
+                        }
+
+                        // Borda da imagem
+                        doc.setDrawColor(203, 213, 225);
+                        doc.setLineWidth(0.3);
+                        doc.rect(posX, posY, imgWidth, imgHeight);
+
+                        // Descrição da imagem embaixo
+                        const descTexto = foto.descricao ? foto.descricao : `Foto ${fIdx + 1}`;
+                        doc.setFont("helvetica", "normal");
+                        doc.setFontSize(7.5);
+                        doc.setTextColor(30, 41, 59);
+                        const splitDesc = doc.splitTextToSize(descTexto, imgWidth);
+                        doc.text(splitDesc, posX, posY + imgHeight + 4);
+
+                        colCount++;
+                        if (colCount < 3) {
+                            posX += imgWidth + gapX;
+                        } else {
+                            posX = 14;
+                            posY += imgHeight + 18;
+                            colCount = 0;
+                        }
+                    });
+                }
+            });
+
+            const totalPaginas = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= totalPaginas; i++) {
+                doc.setPage(i);
+                adicionarRodapeEngenharia(doc, i, totalPaginas);
+            }
+
+            doc.save("gestao_novalub_relatorios_engenharia.pdf");
+            mostrarToast("PDF de Relatórios Técnicos gerado com sucesso!");
+        }
+
+        function gerarPDFCompleto() {
+            if (visitas.length === 0) {
+                alert('Não há dados cadastrados para exportar.');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+
+            // --- SEÇÃO 1: PROGRAMAÇÃO ---
+            adicionarCabecalhoEngenharia(doc, "Cronograma de Visitas Técnicas");
+
+            const dadosTabela = visitas.map(v => {
+                const [ano, mes, dia] = v.data.split('-');
+                return [
+                    `${dia}/${mes}/${ano}`,
+                    v.cliente,
+                    `${v.cidade} / ${v.estado || '-'}`,
+                    v.tipo,
+                    v.prioridade,
+                    v.status
+                ];
+            });
+
+            doc.autoTable({
+                startY: 40,
+                head: [['Data', 'Cliente / Unidade', 'Localidade / UF', 'Atividade', 'Prioridade', 'Status']],
+                body: dadosTabela,
+                theme: 'grid',
+                headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.5 },
+                styles: { fontSize: 8.5, cellPadding: 5, textColor: [30, 41, 59] },
+                alternateRowStyles: { fillColor: [248, 250, 252] },
+                gridLines: { lineColor: [226, 232, 240], lineWidth: 0.5 }
+            });
+
+            // --- SEÇÃO 2: RELATÓRIOS TÉCNICOS INDIVIDUAIS ---
+            visitas.forEach((v) => {
+                doc.addPage();
+
+                adicionarCabecalhoEngenharia(doc, `Relatórios Técnicos - ${v.cliente}`);
+
+                const [ano, mes, dia] = v.data.split('-');
+                const dataFormatada = `${dia}/${mes}/${ano}`;
+
+                doc.autoTable({
+                    startY: 40,
+                    body: [
+                        ['CLIENTE / EMPRESA:', v.cliente, 'DATA DA VISITA:', dataFormatada],
+                        ['LOCALIDADE:', `${v.cidade} / ${v.estado || '-'}`, 'TURNO / PRIORIDADE:', `${v.turno || 'Não esp.'} / ${v.prioridade}`],
+                        ['TIPO DE ATIVIDADE:', v.tipo, 'STATUS ATUAL:', v.status]
+                    ],
+                    theme: 'grid',
+                    styles: { fontSize: 8.5, cellPadding: 4, textColor: [30, 41, 59], lineColor: [226, 232, 240], lineWidth: 0.5 },
+                    columnStyles: { 
+                        0: { fontStyle: 'bold', cellWidth: 38, fillColor: [241, 245, 249] }, 
+                        1: { cellWidth: 58 }, 
+                        2: { fontStyle: 'bold', cellWidth: 38, fillColor: [241, 245, 249] }, 
+                        3: { cellWidth: 52 } 
+                    }
+                });
+
+                let nextY = doc.lastAutoTable.finalY + 8;
+
+                const blocoDesc = processarBlocoDinamicoTopicosEngenharia(doc, "1. ESCOPO & OBJETIVOS PLANEJADOS", v.descricaoAtividade, nextY);
+                doc.setFillColor(252, 252, 253);
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.5);
+                doc.roundedRect(14, blocoDesc.cursorY, 182, blocoDesc.alturaCaixa, 2, 2, 'FD');
+                doc.setTextColor(30, 41, 59);
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8.5);
+                doc.text(blocoDesc.linhasFormatadas, 18, blocoDesc.cursorY + 6.5);
+
+                nextY = blocoDesc.cursorY + blocoDesc.alturaCaixa + 8;
+
+                const blocoRel = processarBlocoDinamicoTopicosEngenharia(doc, "2. DIAGNÓSTICO TÉCNICO & AÇÕES EXECUTADAS", v.relatorioTecnico, nextY);
+                doc.setFillColor(252, 252, 253);
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.5);
+                doc.roundedRect(14, blocoRel.cursorY, 182, blocoRel.alturaCaixa, 2, 2, 'FD');
+                doc.setTextColor(30, 41, 59);
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8.5);
+                doc.text(blocoRel.linhasFormatadas, 18, blocoRel.cursorY + 6.5);
+
+                nextY = blocoRel.cursorY + blocoRel.alturaCaixa + 8;
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(9.5);
+                doc.setTextColor(234, 88, 12);
+                doc.text("3. ANEXOS", 14, nextY);
+                nextY += 5;
+
+                const fotos = v.fotos || [];
+                if (fotos.length === 0) {
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(8.5);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text("Nenhum anexo fotográfico incluído.", 14, nextY);
+                } else {
+                    let posX = 14;
+                    let posY = nextY;
+                    let imgWidth = 55;
+                    let imgHeight = 40;
+                    let gapX = 8;
+                    let colCount = 0;
+
+                    fotos.forEach((foto, fIdx) => {
+                        if (posY + imgHeight + 15 > 275) {
+                            doc.addPage();
+                            posY = 20;
+                            posX = 14;
+                            colCount = 0;
+                        }
+
+                        if (foto.base64) {
+                            try {
+                                doc.addImage(foto.base64, 'JPEG', posX, posY, imgWidth, imgHeight);
+                            } catch(e) {}
+                        } else {
+                            doc.setFillColor(241, 245, 249);
+                            doc.rect(posX, posY, imgWidth, imgHeight, 'F');
+                            doc.setFont("helvetica", "normal");
+                            doc.setFontSize(7.5);
+                            doc.setTextColor(148, 163, 184);
+                            doc.text("Sem imagem", posX + 16, posY + 22);
+                        }
+
+                        doc.setDrawColor(203, 213, 225);
+                        doc.setLineWidth(0.3);
+                        doc.rect(posX, posY, imgWidth, imgHeight);
+
+                        const descTexto = foto.descricao ? foto.descricao : `Foto ${fIdx + 1}`;
+                        doc.setFont("helvetica", "normal");
+                        doc.setFontSize(7.5);
+                        doc.setTextColor(30, 41, 59);
+                        const splitDesc = doc.splitTextToSize(descTexto, imgWidth);
+                        doc.text(splitDesc, posX, posY + imgHeight + 4);
+
+                        colCount++;
+                        if (colCount < 3) {
+                            posX += imgWidth + gapX;
+                        } else {
+                            posX = 14;
+                            posY += imgHeight + 18;
+                            colCount = 0;
+                        }
+                    });
+                }
+            });
+
+            const totalPaginas = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= totalPaginas; i++) {
+                doc.setPage(i);
+                adicionarRodapeEngenharia(doc, i, totalPaginas);
+            }
+
+            doc.save("gestao_novalub_completo_engenharia.pdf");
+            mostrarToast("PDF Completo gerado com sucesso em um único arquivo!");
+        }
+    </script>
+</body>
+</html>
